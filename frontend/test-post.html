@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Post</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <h2>Create Post</h2>
+  <form id="postForm" enctype="multipart/form-data">
+  <textarea name="content" placeholder="Write something..."></textarea><br>
+  <input type="file" name="image" /><br>
+  <button type="submit">Post</button>
+</form>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    fetch("navbar.html").then(res => res.text()).then(data => {
+      document.getElementById("navbar").innerHTML = data;
+    });
+
+    document.getElementById("postForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+
+    const res = await fetch("http://localhost:5000/api/post/create", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token
+      },
+      body: formData
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      alert("✅ Post created");
+      window.location.href = "view-posts.html";
+    } else {
+      alert("❌ Failed to post: " + data.message);
+    }
+  });
+  </script>
+</body>
+</html>

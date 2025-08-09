@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Profile</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .profile-box {
+      background: #2f2f45;
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    }
+
+    .user-post {
+      background: #1f1f2e;
+      border-left: 4px solid #ff5c8d;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    h2 {
+      color: #ffd369;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>👤 Your Profile</h2>
+    <div class="profile-box" id="userInfo"></div>
+    <h3>📝 Your Posts</h3>
+    <div id="userPosts"></div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+console.log("📦 Token:", token);
+
+if (!token) {
+  alert("Please login first.");
+  window.location.href = "test-login.html";
+}
+
+// 1. Fetch user details
+fetch("http://localhost:5000/api/auth/me", {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => res.json())
+.then(user => {
+  console.log("👤 User data:", user);
+  document.getElementById("userInfo").innerHTML = `
+  <h3>@${user.username}</h3>
+  <p>Email: ${user.email}</p>
+  <p>Bio: ${user.bio || "Not added"}</p>
+  <p>Followers: ${user.followers.length}</p>
+  <p>Following: ${user.following.length}</p>
+`;
+
+})
+.catch(err => console.error("❌ User fetch failed:", err));
+
+// 2. Fetch user’s posts
+fetch("http://localhost:5000/api/post/mine", {
+  headers: { Authorization: "Bearer " + token }
+})
+.then(res => res.json())
+.then(posts => {
+  console.log("📝 My posts:", posts);
+  const container = document.getElementById("userPosts");
+  posts.forEach(post => {
+    const div = document.createElement("div");
+    div.className = "user-post";
+    div.innerHTML = `
+      <div>${new Date(post.createdAt).toLocaleString()}</div>
+      <p>${post.content}</p>
+    `;
+    container.appendChild(div);
+  });
+})
+.catch(err => console.error("❌ Posts fetch failed:", err));
+
+  </script>
+</body>
+</html>

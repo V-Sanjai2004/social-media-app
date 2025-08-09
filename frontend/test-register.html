@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <h2>Register</h2>
+  <form id="registerForm">
+    <input type="text" id="username" placeholder="Username" required><br>
+    <input type="email" id="email" placeholder="Email" required><br>
+    <input type="password" id="password" placeholder="Password" required><br>
+    <input type="text" id="bio" placeholder="Bio"><br>
+    <button type="submit">Register</button>
+  </form>
+  <pre id="result"></pre>
+
+  <script>
+    fetch("navbar.html").then(res => res.text()).then(data => {
+      document.getElementById("navbar").innerHTML = data;
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const response = await fetch("http://localhost:5000/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: document.getElementById("username").value,
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value,
+          bio: document.getElementById("bio").value
+        })
+      });
+      const result = await response.json();
+      document.getElementById("result").innerText = JSON.stringify(result, null, 2);
+      if (response.ok) window.location.href = "test-login.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Follow Users</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .user-card {
+      background: #f1f1f1;
+      padding: 1rem;
+      border-radius: 10px;
+      margin: 0.5rem 0;
+    }
+
+    .user-card h3 {
+      margin: 0;
+    }
+
+    .follow-btn {
+      margin-top: 0.5rem;
+      padding: 0.3rem 0.8rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .follow-btn.following {
+      background-color: red;
+      color: white;
+    }
+
+    .follow-btn.not-following {
+      background-color: green;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>👥 All Users</h2>
+    <div id="userList"></div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+
+    let myId = "";
+
+    // First get current user
+    fetch('http://localhost:5000/api/auth/me', {
+      headers: {
+        Authorization: 'Bearer ' + token
+      }
+    })
+      .then(res => res.json())
+      .then(currentUser => {
+        myId = currentUser._id;
+
+        // Then fetch all users
+        fetch('http://localhost:5000/api/auth/users', {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        })
+          .then(res => res.json())
+          .then(users => {
+            const list = document.getElementById('userList');
+            list.innerHTML = "";
+
+            users.forEach(user => {
+              if (user._id === myId) return; // Don't show self
+
+              const isFollowing = user.followers.includes(myId);
+              const div = document.createElement('div');
+              div.className = 'user-card';
+              div.innerHTML = `
+                <h3>${user.username}</h3>
+                <p>Followers: ${user.followers.length} | Following: ${user.following.length}</p>
+                <button class="follow-btn ${isFollowing ? 'following' : 'not-following'}" data-id="${user._id}">
+                  ${isFollowing ? 'Unfollow' : 'Follow'}
+                </button>
+              `;
+              list.appendChild(div);
+            });
+
+            // Add button click logic
+            document.querySelectorAll('.follow-btn').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                const targetId = btn.getAttribute("data-id");
+                const isFollowing = btn.classList.contains('following');
+
+                const url = `http://localhost:5000/api/follow/${targetId}/${isFollowing ? 'unfollow' : 'follow'}`;
+
+                const res = await fetch(url, {
+                  method: "POST",
+                  headers: {
+                    Authorization: 'Bearer ' + token
+                  }
+                });
+
+                const data = await res.json();
+                alert(data.message);
+                location.reload(); // refresh to update buttons
+              });
+            });
+          });
+      })
+      .catch(err => {
+        console.error("Error:", err);
+        alert("⚠️ Failed to load users.");
+      });
+  </script>
+</body>
+</html>
